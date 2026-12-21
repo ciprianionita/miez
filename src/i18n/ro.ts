@@ -18,6 +18,9 @@ export const ro = {
     noTags: 'Niciun tag încă',
     collapse: (name: string) => `Restrânge ${name}`,
     expand: (name: string) => `Extinde ${name}`,
+    newNotebook: 'Carnet nou',
+    newNotebookName: 'Carnet nou',
+    rootNotebook: '(Rădăcină)',
   },
   sidebar: {
     navigation: 'Navigare',
@@ -56,6 +59,15 @@ export const ro = {
     pinned: 'Fixată',
     favorite: 'Favorită',
     emptyNote: 'Notiță goală',
+    notebookName: 'Numele carnetului',
+    renameNotebook: 'Redenumește carnetul',
+    newSubNotebook: 'Sub-carnet nou',
+    moveNotebook: 'Mută carnetul în',
+    deleteNotebook: 'Șterge carnetul',
+    deleteNotebookTitle: 'Ștergi carnetul?',
+    deleteNotebookMessage: (name: string, n: number) => `„${name}” și sub-carnetele lui vor fi șterse. ${n === 0 ? 'Nu conține notițe.' : `${plural(n, 'O notiță ajunge', 'notițe ajung')} în Inbox.`}`,
+    cancel: 'Renunță',
+    delete: 'Șterge',
   },
   dates: {
     today: (time: string) => `Astăzi · ${time}`,
@@ -95,6 +107,8 @@ export const ro = {
     saveFailed: 'Nu am putut salva în baza locală',
     loadFailed: 'Nu am putut încărca notițele din baza locală',
     exportDownloaded: 'Export descărcat',
+    notebookDeleted: (name: string) => `Carnet șters: ${name}`,
+    cantMoveInside: 'Nu poți muta un carnet în el însuși',
   },
   editor: {
     label: 'Editor',
@@ -189,6 +203,8 @@ export const ro = {
     open: 'deschide',
     close: 'închide',
     languageSubtitle: 'Limbă',
+    newNotebook: 'Carnet nou',
+    notebookSubtitle: 'Carnete',
   },
   lang: {
     switch: 'Switch to English',

@@ -30,12 +30,13 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Markdown } from '@tiptap/markdown'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
-import { backlinks, children, nbPath } from '../../lib/notes'
+import { backlinks, nbPath } from '../../lib/notes'
+import { notebookOptions } from '../notebookOptions'
 import { edited, rel } from '../../lib/dates'
 import { noteFileName, noteToMarkdown } from '../../lib/backup'
 import { downloadText } from '../../lib/download'
 import { plain, unescapeWikilinks, wordLabel } from '../../lib/text'
-import type { Db, Mode, Note } from '../../types'
+import type { Mode, Note } from '../../types'
 import { useCurrentNote, useMiez } from '../../store/useMiez'
 import { t } from '../../i18n'
 import { Wikilink } from './wikilink'
@@ -331,7 +332,7 @@ export default function Editor() {
                 showToast(t.editor.movedToNotebookToast(nbPath(db, nextNb).join(' / ')))
               }}>
                 <option value="inbox">{t.nav.inbox}</option>
-                {renderNotebookOptions(db, null, 0)}
+                {notebookOptions(db)}
               </select>
             </div>
             <div className="tags-row od-cluster">
@@ -463,11 +464,4 @@ function ToolbarButton({
       {cloneElement(children, { className: 'od-icon', 'aria-hidden': true })}
     </button>
   )
-}
-
-function renderNotebookOptions(db: Db, parent: string | null, depth: number): ReactElement[] {
-  return children(db, parent).flatMap(notebook => [
-    <option value={notebook.id} key={notebook.id}>{'— '.repeat(depth)}{notebook.name}</option>,
-    ...renderNotebookOptions(db, notebook.id, depth + 1),
-  ])
 }

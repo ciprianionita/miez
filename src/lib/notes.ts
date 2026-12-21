@@ -8,7 +8,9 @@ const DAY = 864e5
 
 export const live = (db: Db) => db.notes.filter(n => !n.trashed)
 export const nbById = (db: Db, id: string | null) => db.notebooks.find(b => b.id === id)
-export const children = (db: Db, id: string | null) => db.notebooks.filter(b => b.parent === id)
+// sortate după nume: IndexedDB le întoarce după id, deci ordinea de inserare nu se păstrează
+export const children = (db: Db, id: string | null) =>
+  db.notebooks.filter(b => b.parent === id).sort((a, b) => a.name.localeCompare(b.name, locale()))
 export const descIds = (db: Db, id: string): string[] => [id, ...children(db, id).flatMap(c => descIds(db, c.id))]
 
 /** ['Work', 'Proiecte'] — calea unui carnet, de la rădăcină */
@@ -66,3 +68,15 @@ export function backlinks(db: Db, note: Note) {
 }
 
 export const findByTitle = (db: Db, title: string) => live(db).find(n => norm(n.title) === norm(title))
+
+/** Șterge carnetul și sub-carnetele; notițele lor ajung în Inbox (fără să schimbe `updated`). */
+export function removeNotebook(db: Db, id: string): Db {
+  const ids = descIds(db, id)
+  return {
+    notebooks: db.notebooks.filter(b => !ids.includes(b.id)),
+    notes: db.notes.map(n => (ids.includes(n.nb) ? { ...n, nb: 'inbox' } : n)),
+  }
+}
+
+/** Un carnet nu poate fi mutat în el însuși sau într-un descendent (ar crea un ciclu). */
+export const canMove = (db: Db, id: string, parent: string | null) => parent === null || !descIds(db, id).includes(parent)

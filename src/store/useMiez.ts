@@ -6,7 +6,7 @@ import { persist } from 'zustand/middleware'
 import { loadDb, saveDiff } from '../data/db'
 import { defaultLang, setLang as i18nSetLang, t } from '../i18n'
 import { mergeDb } from '../lib/backup'
-import { findByTitle, notesFor, sorted } from '../lib/notes'
+import { canMove, findByTitle, nbById, notesFor, removeNotebook, sorted } from '../lib/notes'
 import { uid } from '../lib/text'
 import type { Db, Lang, Mode, Note, Pane, Sort, Theme, View } from '../types'
 
@@ -26,6 +26,7 @@ type State = Db & {
   saving: boolean // „Se salvează…” în bara de jos a editorului
   paletteOpen: boolean
   toast: Toast | null
+  renamingNb: string | null // carnetul al cărui nume se editează acum în antetul listei
 }
 
 type Actions = {
@@ -38,6 +39,11 @@ type Actions = {
   trashNote: (id: string) => void
   restoreNote: (id: string) => void
   deleteNote: (id: string) => void
+  addNotebook: (parent: string | null) => string
+  renameNotebook: (id: string, name: string) => void
+  moveNotebook: (id: string, parent: string | null) => void
+  deleteNotebook: (id: string) => void
+  setRenamingNb: (id: string | null) => void
   setSort: (s: Sort) => void
   setMode: (m: Mode) => void
   setPane: (p: Pane) => void
@@ -80,6 +86,7 @@ export const useMiez = create<MiezStore>()(
       saving: false,
       paletteOpen: false,
       toast: null,
+      renamingNb: null,
 
       // Schimbă lista; dacă notița curentă nu mai e în ea, o deschide pe prima.
       setView: view => {
@@ -114,6 +121,8 @@ export const useMiez = create<MiezStore>()(
           fav: view === 'fav', pinned: false, trashed: false, created: now, updated: now,
         }
         set(s => ({ notes: [n, ...s.notes], noteId: n.id, mode: 'visual', pane: 'editor', view: view === 'trash' ? 'inbox' : view }))
+        // după randare, cursorul merge în titlu ca să poată fi scris imediat
+        if (!title) requestAnimationFrame(() => document.getElementById('titleInput')?.focus())
         return n
       },
 
@@ -154,6 +163,49 @@ export const useMiez = create<MiezStore>()(
         s.showToast(t.toast.deleted)
       },
 
+      // Carnet nou cu nume implicit; antetul listei pornește direct redenumirea.
+      addNotebook: parent => {
+        const id = uid()
+        set(s => ({
+          notebooks: [...s.notebooks, { id, name: t.nav.newNotebookName, parent }],
+          collapsed: s.collapsed.filter(x => x !== parent),
+        }))
+        get().setView(`nb:${id}`)
+        set({ renamingNb: id })
+        return id
+      },
+
+      renameNotebook: (id, name) => {
+        const clean = name.trim()
+        if (clean) set(s => ({ notebooks: s.notebooks.map(b => (b.id === id ? { ...b, name: clean } : b)) }))
+      },
+
+      moveNotebook: (id, parent) => {
+        if (!canMove(get(), id, parent)) return get().showToast(t.toast.cantMoveInside)
+        set(s => ({ notebooks: s.notebooks.map(b => (b.id === id ? { ...b, parent } : b)) }))
+      },
+
+      // Notițele ajung în Inbox; „Anulează” pune înapoi listele de dinainte (doar ce s-a schimbat, după id).
+      deleteNotebook: id => {
+        const s = get()
+        const name = nbById(s, id)?.name ?? ''
+        const before = { notebooks: s.notebooks, notes: s.notes }
+        const next = removeNotebook(s, id)
+        const movedIds = new Set(next.notes.filter((n, i) => n !== s.notes[i]).map(n => n.id))
+        set(next)
+        get().setView('inbox')
+        get().showToast(t.toast.notebookDeleted(name), t.toast.undo, () => {
+          const oldNote = new Map(before.notes.filter(n => movedIds.has(n.id)).map(n => [n.id, n]))
+          const removed = before.notebooks.filter(b => !get().notebooks.some(x => x.id === b.id))
+          set(cur => ({
+            notebooks: [...cur.notebooks, ...removed],
+            notes: cur.notes.map(n => (oldNote.has(n.id) && n.nb === 'inbox' ? { ...n, nb: oldNote.get(n.id)!.nb } : n)),
+          }))
+          get().setView(`nb:${id}`)
+        })
+      },
+
+      setRenamingNb: renamingNb => set({ renamingNb }),
       setSort: sort => set({ sort }),
       setMode: mode => set({ mode }),
       setPane: pane => set({ pane }),

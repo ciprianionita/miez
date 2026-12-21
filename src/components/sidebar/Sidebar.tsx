@@ -21,6 +21,7 @@ export default function Sidebar() {
   const toggleTheme = useMiez(s => s.toggleTheme)
   const setLang = useMiez(s => s.setLang)
   const showToast = useMiez(s => s.showToast)
+  const addNotebook = useMiez(s => s.addNotebook)
 
   const db = useMemo(() => ({ notebooks, notes }), [notebooks, notes])
   const activeNotes = useMemo(() => live(db), [db])
@@ -112,7 +113,12 @@ export default function Sidebar() {
           <li>{navButton('recent', <Clock className="od-icon" aria-hidden="true" />, t.nav.recent)}</li>
         </ul>
 
-        <p className="nav-label">{t.nav.notebooks}</p>
+        <div className="nav-label-row">
+          <p className="nav-label">{t.nav.notebooks}</p>
+          <button type="button" className="icon-btn" aria-label={t.nav.newNotebook} title={t.nav.newNotebook} onClick={() => addNotebook(null)}>
+            <Plus className="od-icon" aria-hidden="true" />
+          </button>
+        </div>
         <ul>{renderTree(null, 0)}</ul>
 
         <p className="nav-label">{t.nav.tags}</p>

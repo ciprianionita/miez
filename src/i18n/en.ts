@@ -17,6 +17,9 @@ export const en: Dict = {
     noTags: 'No tags yet',
     collapse: (name: string) => `Collapse ${name}`,
     expand: (name: string) => `Expand ${name}`,
+    newNotebook: 'New notebook',
+    newNotebookName: 'New notebook',
+    rootNotebook: '(Top level)',
   },
   sidebar: {
     navigation: 'Navigation',
@@ -55,6 +58,15 @@ export const en: Dict = {
     pinned: 'Pinned',
     favorite: 'Favorite',
     emptyNote: 'Empty note',
+    notebookName: 'Notebook name',
+    renameNotebook: 'Rename notebook',
+    newSubNotebook: 'New sub-notebook',
+    moveNotebook: 'Move notebook to',
+    deleteNotebook: 'Delete notebook',
+    deleteNotebookTitle: 'Delete notebook?',
+    deleteNotebookMessage: (name: string, n: number) => `“${name}” and its sub-notebooks will be deleted. ${n === 0 ? 'It has no notes.' : `${n === 1 ? '1 note moves' : `${n} notes move`} to the Inbox.`}`,
+    cancel: 'Cancel',
+    delete: 'Delete',
   },
   dates: {
     today: (time: string) => `Today · ${time}`,
@@ -94,6 +106,8 @@ export const en: Dict = {
     saveFailed: 'Could not save to local storage',
     loadFailed: 'Could not load notes from local storage',
     exportDownloaded: 'Export downloaded',
+    notebookDeleted: (name: string) => `Notebook deleted: ${name}`,
+    cantMoveInside: 'A notebook can’t be moved into itself',
   },
   editor: {
     label: 'Editor',
@@ -188,6 +202,8 @@ export const en: Dict = {
     open: 'open',
     close: 'close',
     languageSubtitle: 'Language',
+    newNotebook: 'New notebook',
+    notebookSubtitle: 'Notebooks',
   },
   lang: {
     switch: 'Treci la română',

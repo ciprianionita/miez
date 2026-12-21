@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { seed } from '../data/seed'
 import { setLang } from '../i18n'
-import { allTags, backlinks, nbPath, notesFor, sorted } from './notes'
+import { allTags, backlinks, canMove, nbPath, notesFor, removeNotebook, sorted } from './notes'
 import { countLabel, norm, plain, unescapeWikilinks, wordLabel } from './text'
 
 const db = seed()
@@ -39,5 +39,17 @@ describe('text', () => {
   })
   it('wikilinks scapă de escaparea Tiptap', () => {
     expect(unescapeWikilinks('cum e \\[\\[Plan\\_v2\\]\\] și \\*x')).toBe('cum e [[Plan_v2]] și \\*x')
+  })
+  it('șterge carnetul cu sub-carnete și mută notițele în Inbox', () => {
+    const out = removeNotebook(db, 'personal')
+    expect(out.notebooks.some(b => b.id === 'personal' || b.id === 'calatorii')).toBe(false)
+    expect(out.notes.filter(n => ['n3', 'n4', 'n7'].includes(n.id)).every(n => n.nb === 'inbox')).toBe(true)
+    expect(out.notes.find(n => n.id === 'n4')?.updated).toBe(db.notes.find(n => n.id === 'n4')?.updated)
+  })
+  it('nu mută un carnet în el însuși sau într-un descendent', () => {
+    expect(canMove(db, 'personal', 'calatorii')).toBe(false)
+    expect(canMove(db, 'personal', 'personal')).toBe(false)
+    expect(canMove(db, 'calatorii', null)).toBe(true)
+    expect(canMove(db, 'calatorii', 'work')).toBe(true)
   })
 })

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Code, Download, FileDown, FileText, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
+  Code, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -95,8 +95,14 @@ export default function CommandPalette() {
       subtitle: t.palette.currentNotebook,
       run: () => {
         useMiez.getState().newNote()
-        requestAnimationFrame(() => document.getElementById('titleInput')?.focus())
       },
+      focusAfter: true,
+    },
+    {
+      icon: FolderPlus,
+      title: t.palette.newNotebook,
+      subtitle: t.palette.notebookSubtitle,
+      run: () => useMiez.getState().addNotebook(null),
       focusAfter: true,
     },
     {
