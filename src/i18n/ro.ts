@@ -184,6 +184,7 @@ export const ro = {
     navigationSubtitle: 'Navigare',
     goToFavorites: 'Mergi la Favorite',
     today: 'Azi',
+    graph: 'Graful legăturilor',
     dailyNoteSubtitle: 'Notița zilei în Inbox',
     fromTemplate: (title: string) => `Notiță din șablon: ${title}`,
     templateSubtitle: 'Șablon',
@@ -211,6 +212,11 @@ export const ro = {
     languageSubtitle: 'Limbă',
     newNotebook: 'Carnet nou',
     notebookSubtitle: 'Carnete',
+  },
+  graph: {
+    title: 'Graful legăturilor',
+    empty: 'Nicio legătură încă. Scrie [[Titlul unei notițe]] ca să legi două notițe.',
+    close: 'Închide',
   },
   lang: {
     switch: 'Switch to English',

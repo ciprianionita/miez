@@ -183,6 +183,7 @@ export const en: Dict = {
     navigationSubtitle: 'Navigation',
     goToFavorites: 'Go to Favorites',
     today: 'Today',
+    graph: 'Link graph',
     dailyNoteSubtitle: 'Daily note in Inbox',
     fromTemplate: (title: string) => `New note from template: ${title}`,
     templateSubtitle: 'Template',
@@ -210,6 +211,11 @@ export const en: Dict = {
     languageSubtitle: 'Language',
     newNotebook: 'New notebook',
     notebookSubtitle: 'Notebooks',
+  },
+  graph: {
+    title: 'Link graph',
+    empty: 'No links yet. Write [[A note title]] to link two notes.',
+    close: 'Close',
   },
   lang: {
     switch: 'Treci la română',

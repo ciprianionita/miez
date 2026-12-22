@@ -333,6 +333,19 @@ dialog[open]{animation:pop var(--dur-lg) var(--ease-out)}
 .pal-foot span{display:inline-flex;align-items:center;gap:var(--s1)}
 mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;border-radius:2px;padding:0 1px}
 .confirm{width:min(420px,calc(100vw - 32px));padding:var(--s5)}
+.graph{width:min(720px,calc(100vw - 32px));padding:var(--s4) var(--s5) var(--s5)}
+.graph-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s2)}
+.graph-head h2{margin:0;font-size:var(--t-lg);font-weight:600}
+.graph svg{display:block;width:100%;height:auto;max-height:70vh}
+.graph line{stroke:var(--line-strong);stroke-width:1.5}
+.graph-node{cursor:pointer;outline:none}
+.graph-node circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.graph-node text{fill:var(--muted);font-size:13px;paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.graph-node[aria-current="true"] circle{fill:var(--accent)}
+.graph-node[aria-current="true"] text{fill:var(--text);font-weight:600}
+@media (hover:hover){.graph-node:hover circle{fill:var(--accent)}.graph-node:hover text{fill:var(--text)}}
+.graph-node:focus-visible circle{stroke-width:4}
+.graph-empty{margin:var(--s4) 0 0;color:var(--muted);font-size:var(--t-md)}
 .confirm h2{margin:0 0 var(--s2);font-size:var(--t-lg);font-weight:600}
 .confirm p{margin:0 0 var(--s5);color:var(--muted);font-size:var(--t-md)}
 .confirm .actions{display:flex;justify-content:flex-end;gap:var(--s2)}

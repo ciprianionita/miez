@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  CalendarDays, Code, CopyPlus, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
+  CalendarDays, Code, CopyPlus, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Network, Plus, Search, Star, Sun, Trash2, Upload,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -151,6 +151,7 @@ export default function CommandPalette() {
         if (state.noteId) state.setMode(state.mode === 'md' ? 'visual' : 'md')
       },
     },
+    { icon: Network, title: t.palette.graph, subtitle: t.palette.navigationSubtitle, run: () => useMiez.getState().setGraphOpen(true), focusAfter: true },
     { icon: Star, title: t.palette.goToFavorites, subtitle: t.palette.navigationSubtitle, run: () => useMiez.getState().setView('fav') },
     { icon: Inbox, title: t.palette.goToInbox, subtitle: t.palette.navigationSubtitle, run: () => useMiez.getState().setView('inbox') },
     { icon: Trash2, title: t.palette.openTrash, subtitle: t.palette.navigationSubtitle, run: () => useMiez.getState().setView('trash') },

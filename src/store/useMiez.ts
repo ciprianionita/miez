@@ -26,6 +26,7 @@ type State = Db & {
   collapsed: string[] // id-urile carnetelor pliate în sidebar
   saving: boolean // „Se salvează…” în bara de jos a editorului
   paletteOpen: boolean
+  graphOpen: boolean
   toast: Toast | null
   renamingNb: string | null // carnetul al cărui nume se editează acum în antetul listei
 }
@@ -51,6 +52,7 @@ type Actions = {
   setLang: (l: Lang) => void
   setSaving: (b: boolean) => void
   setPaletteOpen: (b: boolean) => void
+  setGraphOpen: (b: boolean) => void
   toggleTheme: () => void
   toggleCollapsed: (nbId: string) => void
   showToast: (msg: string, actionLabel?: string, action?: () => void) => void
@@ -86,6 +88,7 @@ export const useMiez = create<MiezStore>()(
       collapsed: [],
       saving: false,
       paletteOpen: false,
+      graphOpen: false,
       toast: null,
       renamingNb: null,
 
@@ -216,6 +219,7 @@ export const useMiez = create<MiezStore>()(
       },
       setSaving: saving => set({ saving }),
       setPaletteOpen: paletteOpen => set({ paletteOpen }),
+      setGraphOpen: graphOpen => set({ graphOpen }),
       toggleTheme: () => set(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       toggleCollapsed: id =>
         set(s => ({ collapsed: s.collapsed.includes(id) ? s.collapsed.filter(x => x !== id) : [...s.collapsed, id] })),

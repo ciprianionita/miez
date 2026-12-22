@@ -10,12 +10,14 @@ import { t } from './i18n'
 
 // Tiptap e aproape tot bundle-ul: editorul vine într-un chunk separat, ca primul ecran să se încarce mai repede.
 const Editor = lazy(() => import('./components/editor/Editor'))
+const Graph = lazy(() => import('./components/overlays/Graph'))
 
 export default function App() {
   const pane = useMiez(s => s.pane)
   const theme = useMiez(s => s.theme)
   const lang = useMiez(s => s.lang)
   const ready = useMiez(s => s.ready)
+  const graphOpen = useMiez(s => s.graphOpen)
 
   // Tema stă pe <html data-theme>, ca variabilele CSS să se aplice peste tot (inclusiv dialoguri).
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
@@ -39,6 +41,7 @@ export default function App() {
         )}
       </div>
       <CommandPalette />
+      {graphOpen && <Suspense fallback={null}><Graph /></Suspense>}
       <Toast />
     </Fragment>
   )
