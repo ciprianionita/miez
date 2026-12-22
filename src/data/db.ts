@@ -27,6 +27,10 @@ export async function loadDb(legacy: Db | null): Promise<Db> {
     return data
   }
 
+  return readAll()
+}
+
+export async function readAll(): Promise<Db> {
   const [notebooks, notes] = await Promise.all([db.notebooks.toArray(), db.notes.toArray()])
   return { notebooks, notes }
 }

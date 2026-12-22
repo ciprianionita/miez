@@ -3,7 +3,7 @@
 // `persist` salvează automat în localStorage doar ce trebuie păstrat între sesiuni.
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { loadDb, saveDiff } from '../data/db'
+import { loadDb, readAll, saveDiff } from '../data/db'
 import { defaultLang, setLang as i18nSetLang, t } from '../i18n'
 import { mergeDb } from '../lib/backup'
 import { parseHash, toHash } from '../lib/route'
@@ -258,10 +258,30 @@ export const useMiez = create<MiezStore>()(
 i18nSetLang(useMiez.getState().lang)
 
 // Subscriber-ul centralizează scrierea în IndexedDB pentru toate acțiunile care schimbă datele.
+// După fiecare scriere, celelalte tab-uri primesc un semnal pe BroadcastChannel și recitesc datele (D17).
+// shortcut: fiecare salvare face celelalte tab-uri să recitească tot din DB; dacă devine lent, trimitem doar diff-ul.
+let remote = false // datele vin din alt tab: nu le rescriem și nu retrimitem semnalul (altfel buclă)
 const startSync = () => {
+  const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('miez') : null
+  if (channel) channel.onmessage = () => {
+    readAll().then(data => {
+      const s = useMiez.getState()
+      const view = s.view.startsWith('nb:') && !nbById(data, s.view.slice(3)) ? 'all' : s.view
+      const cur = data.notes.find(n => n.id === s.noteId)
+      const old = s.notes.find(n => n.id === s.noteId)
+      remote = true
+      useMiez.setState({
+        ...data, view,
+        noteId: cur ? cur.id : firstId({ ...data, sort: s.sort }, view),
+        rev: cur && old && cur.updated !== old.updated ? s.rev + 1 : s.rev,
+      })
+      remote = false
+    }).catch(error => console.error(error))
+  }
   useMiez.subscribe((s, prev) => {
+    if (remote) return
     if (s.notes !== prev.notes || s.notebooks !== prev.notebooks) {
-      saveDiff(prev, s).catch(error => {
+      saveDiff(prev, s).then(() => channel?.postMessage('changed')).catch(error => {
         useMiez.getState().showToast(t.toast.saveFailed)
         console.error(error)
       })
