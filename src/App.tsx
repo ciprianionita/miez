@@ -1,13 +1,15 @@
 // Shell-ul aplicației: trei panouri (sidebar / listă / editor) într-un grid CSS.
 // Pe mobil (≤767px) CSS-ul arată un singur panou, ales de `data-pane`.
-import { Fragment, useEffect } from 'react'
+import { Fragment, Suspense, lazy, useEffect } from 'react'
 import { useMiez } from './store/useMiez'
 import Sidebar from './components/sidebar/Sidebar'
 import NoteList from './components/list/NoteList'
-import Editor from './components/editor/Editor'
 import CommandPalette from './components/overlays/CommandPalette'
 import Toast from './components/overlays/Toast'
 import { t } from './i18n'
+
+// Tiptap e aproape tot bundle-ul: editorul vine într-un chunk separat, ca primul ecran să se încarce mai repede.
+const Editor = lazy(() => import('./components/editor/Editor'))
 
 export default function App() {
   const pane = useMiez(s => s.pane)
@@ -30,7 +32,9 @@ export default function App() {
           <>
             <Sidebar />
             <NoteList />
-            <Editor />
+            <Suspense fallback={<section className="pane editor" aria-busy="true" />}>
+              <Editor />
+            </Suspense>
           </>
         )}
       </div>
