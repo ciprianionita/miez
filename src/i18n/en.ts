@@ -184,6 +184,8 @@ export const en: Dict = {
     goToFavorites: 'Go to Favorites',
     today: 'Today',
     dailyNoteSubtitle: 'Daily note in Inbox',
+    fromTemplate: (title: string) => `New note from template: ${title}`,
+    templateSubtitle: 'Template',
     goToInbox: 'Go to Inbox',
     openTrash: 'Open Trash',
     moveCurrentToTrash: 'Move current note to Trash',

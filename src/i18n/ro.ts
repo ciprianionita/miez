@@ -185,6 +185,8 @@ export const ro = {
     goToFavorites: 'Mergi la Favorite',
     today: 'Azi',
     dailyNoteSubtitle: 'Notița zilei în Inbox',
+    fromTemplate: (title: string) => `Notiță din șablon: ${title}`,
+    templateSubtitle: 'Șablon',
     goToInbox: 'Mergi la Inbox',
     openTrash: 'Deschide Coșul de gunoi',
     moveCurrentToTrash: 'Mută notița curentă în coș',

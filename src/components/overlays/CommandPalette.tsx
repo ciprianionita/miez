@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  CalendarDays, Code, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
+  CalendarDays, Code, CopyPlus, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -8,7 +8,7 @@ import {
   allNotesFileName, allNotesToMarkdown, backupFileName, makeBackup, markdownToNote, noteFileName, noteToMarkdown, parseBackup,
 } from '../../lib/backup'
 import { downloadText, pickFiles, pickTextFile } from '../../lib/download'
-import { dayKey } from '../../lib/dates'
+import { dayKey, fillTemplate } from '../../lib/dates'
 import { findByTitle, live, nbPath } from '../../lib/notes'
 import { norm, plain } from '../../lib/text'
 import { useMiez } from '../../store/useMiez'
@@ -88,6 +88,10 @@ export default function CommandPalette() {
   const candidates = useMemo(() => live(db).sort((a, b) => b.updated - a.updated), [db])
   const recent = tokens.length ? candidates : candidates.slice(0, 5)
   const currentNote = notes.find(note => note.id === noteId)
+  const templates = useMemo(() => {
+    const nb = notebooks.find(b => ['sabloane', 'templates'].includes(norm(b.name.trim())))
+    return nb ? live(db).filter(note => note.nb === nb.id) : []
+  }, [db, notebooks])
 
   const commands = useMemo<PaletteItem[]>(() => [
     {
@@ -102,6 +106,20 @@ export default function CommandPalette() {
       },
       focusAfter: true,
     },
+    ...templates.map(tpl => ({
+      icon: CopyPlus,
+      title: t.palette.fromTemplate(tpl.title || t.list.untitled),
+      subtitle: t.palette.templateSubtitle,
+      run: () => {
+        const state = useMiez.getState()
+        // nu crea notița nouă tot în carnetul de șabloane
+        if (state.view === `nb:${tpl.nb}`) state.setView('inbox')
+        const title = fillTemplate(tpl.title, '')
+        const note = state.newNote(title)
+        state.updateNote(note.id, { body: fillTemplate(tpl.body, title), tags: [...new Set([...note.tags, ...tpl.tags])] })
+      },
+      focusAfter: true,
+    })),
     {
       icon: Plus,
       title: t.palette.newNote,
@@ -214,7 +232,7 @@ export default function CommandPalette() {
       subtitle: t.palette.languageSubtitle,
       run: () => useMiez.getState().setLang(lang === 'ro' ? 'en' : 'ro'),
     },
-  ], [currentNote, mode, theme])
+  ], [currentNote, mode, templates, theme])
 
   const noteItems = useMemo<PaletteItem[]>(() => recent
     .filter(note => {

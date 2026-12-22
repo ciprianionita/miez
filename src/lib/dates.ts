@@ -41,3 +41,7 @@ export function dayKey(d = new Date()) {
   const p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
+
+/** Textul unui șablon cu {{date}} (ziua locală) și {{title}} înlocuite */
+export const fillTemplate = (text: string, title: string, d = new Date()) =>
+  text.replaceAll('{{date}}', dayKey(d)).replaceAll('{{title}}', title)
