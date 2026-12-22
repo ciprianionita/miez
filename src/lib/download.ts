@@ -13,31 +13,28 @@ export function downloadText(name: string, text: string, type: string): void {
   }
 }
 
-export function pickTextFile(accept: string): Promise<string | null> {
-  return new Promise((resolve, reject) => {
+export async function pickTextFile(accept: string): Promise<string | null> {
+  const [file] = await pickFiles(accept)
+  return file ? file.text() : null
+}
+
+// Promisiunea se rezolvă cu [] la anulare.
+export function pickFiles(accept: string, multiple = false): Promise<File[]> {
+  return new Promise(resolve => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = accept
+    input.multiple = multiple
     input.hidden = true
 
-    const cleanup = () => {
+    const done = (files: File[]) => {
       input.onchange = null
       input.oncancel = null
       input.remove()
+      resolve(files)
     }
-    input.onchange = () => {
-      const file = input.files?.[0]
-      cleanup()
-      if (!file) {
-        resolve(null)
-        return
-      }
-      void file.text().then(resolve, reject)
-    }
-    input.oncancel = () => {
-      cleanup()
-      resolve(null)
-    }
+    input.onchange = () => done(Array.from(input.files ?? []))
+    input.oncancel = () => done([])
 
     document.body.appendChild(input)
     input.click()

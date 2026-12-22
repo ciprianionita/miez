@@ -194,6 +194,8 @@ export const ro = {
     importBackup: 'Importă backup JSON',
     mergeWithExisting: 'Combină cu notițele existente',
     importFailed: 'Nu am putut importa backup-ul',
+    importMarkdown: 'Importă fișiere Markdown',
+    markdownToInbox: 'Câte o notiță nouă în Inbox pentru fiecare .md',
     createNote: (title: string) => `Creează notița „${title}”`,
     notesGroup: 'Notițe',
     recentGroup: 'Recente',

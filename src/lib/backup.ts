@@ -1,12 +1,24 @@
 import type { Db, Note, Notebook } from '../types'
 import { locale, t } from '../i18n'
 import { live, nbPath } from './notes'
-import { countLabel } from './text'
+import { countLabel, uid } from './text'
 
 export type Backup = { app: 'miez'; version: 1; exportedAt: string; notebooks: Notebook[]; notes: Note[] }
 
 export function noteToMarkdown(note: Note): string {
   return note.title ? `# ${note.title}\n\n${note.body}\n` : `${note.body}\n`
+}
+
+// Un fișier .md devine o notiță în Inbox; titlul vine din primul `# ` (formatul lui noteToMarkdown) sau din numele fișierului.
+export function markdownToNote(fileName: string, text: string, now: number): Note {
+  const md = text.replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---(\n|$)/, '') // fără frontmatter YAML (Obsidian)
+  const heading = md.match(/^\n*# (.+)(\n|$)/)
+  return {
+    id: uid(),
+    title: heading ? heading[1].trim() : fileName.replace(/\.(md|markdown)$/i, ''),
+    body: (heading ? md.slice(heading[0].length) : md).replace(/^\n+|\s+$/g, ''),
+    nb: 'inbox', tags: [], fav: false, pinned: false, trashed: false, created: now, updated: now,
+  }
 }
 
 export function noteFileName(note: Note): string {

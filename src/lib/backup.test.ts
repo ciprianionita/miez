@@ -3,7 +3,7 @@ import { seed } from '../data/seed'
 import { setLang } from '../i18n'
 import type { Db, Note } from '../types'
 import {
-  allNotesFileName, allNotesToMarkdown, backupFileName, makeBackup, mergeDb, noteFileName, noteToMarkdown, parseBackup,
+  allNotesFileName, allNotesToMarkdown, backupFileName, makeBackup, markdownToNote, mergeDb, noteFileName, noteToMarkdown, parseBackup,
 } from './backup'
 
 const now = new Date('2026-11-25T10:00:00.000Z')
@@ -113,5 +113,15 @@ describe('backup', () => {
     expect(noteFileName(note)).toBe('PlanProiect Nou.md.md')
     expect(noteFileName({ ...note, title: ' /:*? ' })).toBe('notita.md')
     expect(noteFileName({ ...note, title: `${'a'.repeat(85)} ` })).toBe(`${'a'.repeat(80)}.md`)
+  })
+
+  it('importă Markdown: titlul din `# ` sau din numele fișierului, fără frontmatter', () => {
+    const note = seed().notes[0]
+    const back = markdownToNote(noteFileName(note), noteToMarkdown(note), 5)
+    expect(back).toMatchObject({ title: note.title, body: note.body.trim(), nb: 'inbox', created: 5, updated: 5 })
+
+    expect(markdownToNote('Idei.md', '---\r\ntags: [a]\r\n---\r\nText simplu\r\n', 1))
+      .toMatchObject({ title: 'Idei', body: 'Text simplu' })
+    expect(markdownToNote('gol.markdown', '', 1)).toMatchObject({ title: 'gol', body: '' })
   })
 })

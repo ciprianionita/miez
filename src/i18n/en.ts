@@ -193,6 +193,8 @@ export const en: Dict = {
     importBackup: 'Import JSON backup',
     mergeWithExisting: 'Merge with existing notes',
     importFailed: 'Could not import the backup',
+    importMarkdown: 'Import Markdown files',
+    markdownToInbox: 'One new Inbox note per .md file',
     createNote: (title: string) => `Create note "${title}"`,
     notesGroup: 'Notes',
     recentGroup: 'Recent',

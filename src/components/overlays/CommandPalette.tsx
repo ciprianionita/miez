@@ -5,9 +5,9 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import {
-  allNotesFileName, allNotesToMarkdown, backupFileName, makeBackup, noteFileName, noteToMarkdown, parseBackup,
+  allNotesFileName, allNotesToMarkdown, backupFileName, makeBackup, markdownToNote, noteFileName, noteToMarkdown, parseBackup,
 } from '../../lib/backup'
-import { downloadText, pickTextFile } from '../../lib/download'
+import { downloadText, pickFiles, pickTextFile } from '../../lib/download'
 import { findByTitle, live, nbPath } from '../../lib/notes'
 import { norm, plain } from '../../lib/text'
 import { useMiez } from '../../store/useMiez'
@@ -171,6 +171,24 @@ export default function CommandPalette() {
             const text = await pickTextFile('.json,application/json')
             if (text === null) return
             useMiez.getState().importBackup(parseBackup(text))
+          } catch (error) {
+            useMiez.getState().showToast(error instanceof Error ? error.message : t.palette.importFailed)
+          }
+        })()
+      },
+    },
+    {
+      icon: FileText,
+      title: t.palette.importMarkdown,
+      subtitle: t.palette.markdownToInbox,
+      run: () => {
+        void (async () => {
+          try {
+            const files = await pickFiles('.md,.markdown,text/markdown', true)
+            if (!files.length) return
+            const now = Date.now()
+            const notes = await Promise.all(files.map(async file => markdownToNote(file.name, await file.text(), now)))
+            useMiez.getState().importBackup({ notebooks: [], notes })
           } catch (error) {
             useMiez.getState().showToast(error instanceof Error ? error.message : t.palette.importFailed)
           }
