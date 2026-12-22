@@ -34,6 +34,18 @@ export const ro = {
     themeLight: 'Treci la tema Light',
     themeDark: 'Treci la tema Dark',
   },
+  account: {
+    title: 'Cont',
+    note: 'Contul e opțional: notițele rămân în acest browser. Sincronizarea vine curând.',
+    email: 'Email',
+    send: 'Trimite linkul de conectare',
+    sending: 'Se trimite…',
+    sent: (email: string) => `Ți-am trimis un link pe ${email}. Deschide-l în acest browser.`,
+    signedInAs: (email: string) => `Conectat ca ${email}`,
+    signOut: 'Deconectare',
+    close: 'Închide',
+    error: (msg: string) => `N-a mers: ${msg}`,
+  },
   list: {
     trashEmptyTitle: 'Coșul e gol',
     trashEmptyDescription: 'Notițele mutate în coș apar aici și pot fi restaurate oricând.',

@@ -397,3 +397,12 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
 .prose ol{list-style:decimal}
 /* `.note-item > *{display:block}` bătea clamp-ul din @layer; îl readucem explicit */
 .note-item > .od-clamp-2{display:-webkit-box}
+
+/* ---------- Account dialog (7.5) ---------- */
+.account-dialog[open]{display:flex;flex-direction:column;gap:var(--s3);width:min(420px,calc(100vw - 32px));margin-top:16vh;margin-inline:auto;padding:var(--s5)}
+.account-dialog h2{margin:0;font-size:var(--t-lg)}
+.account-dialog p{margin:0}
+.account-dialog form{display:flex;flex-direction:column;gap:var(--s2)}
+.account-dialog input{min-height:40px;padding:0 var(--s3);border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface)}
+.account-note{font-size:var(--t-sm);color:var(--muted)}
+.account-error{color:var(--danger)}

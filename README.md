@@ -58,6 +58,15 @@ pnpm test        # Vitest unit tests
 On first launch the app creates a few demo notes, in English or Romanian depending on your browser language.
 To start over, delete the `miez` IndexedDB database in DevTools (Application → IndexedDB).
 
+### Account (optional)
+
+Without keys the app runs fully local and the account button just says so. To enable magic-link sign-in with Supabase:
+
+1. Copy `.env.example` to `.env.local` (git-ignored) and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. In Supabase, add your app URL (e.g. `http://localhost:5173/`) under *Authentication → URL Configuration → Redirect URLs*.
+
+Open the sign-in link in the same browser that requested it (PKCE flow). Notes are not synced yet.
+
 ## Project structure
 
 ```

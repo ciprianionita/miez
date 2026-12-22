@@ -25,3 +25,8 @@ dist-ssr
 
 # Documents
 docs/
+
+# Supabase keys (7.5)
+.env
+.env.*
+!.env.example

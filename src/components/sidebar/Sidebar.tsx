@@ -1,11 +1,14 @@
-import { useMemo } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Book, ChevronRight, Clock, Download, FileText, Folder, Inbox, Moon, Plus, Star, Sun, Trash2 } from 'lucide-react'
 import { allNotesFileName, allNotesToMarkdown } from '../../lib/backup'
+import { configured as authConfigured } from '../../lib/auth'
 import { downloadText } from '../../lib/download'
 import { t } from '../../i18n'
 import { allTags, children, descIds, live } from '../../lib/notes'
 import { useMiez } from '../../store/useMiez'
 import type { View } from '../../types'
+
+const Account = lazy(() => import('../overlays/Account'))
 
 export default function Sidebar() {
   const notebooks = useMiez(s => s.notebooks)
@@ -22,6 +25,8 @@ export default function Sidebar() {
   const setLang = useMiez(s => s.setLang)
   const showToast = useMiez(s => s.showToast)
   const addNotebook = useMiez(s => s.addNotebook)
+  const account = useMiez(s => s.account)
+  const [accountOpen, setAccountOpen] = useState(false)
 
   const db = useMemo(() => ({ notebooks, notes }), [notebooks, notes])
   const activeNotes = useMemo(() => live(db), [db])
@@ -140,11 +145,11 @@ export default function Sidebar() {
         <button
           type="button"
           className="account"
-          onClick={() => showToast(t.sidebar.savedToast)}
+          onClick={() => (authConfigured ? setAccountOpen(true) : showToast(t.sidebar.savedToast))}
         >
-          <span className="avatar" aria-hidden="true">M</span>
+          <span className="avatar" aria-hidden="true">{account?.[0]?.toUpperCase() ?? 'M'}</span>
           <span className="od-field od-fill">
-            <span>{t.sidebar.account}</span>
+            <span>{account ?? t.sidebar.account}</span>
             <span>{t.sidebar.savedLocally}</span>
           </span>
         </button>
@@ -183,6 +188,7 @@ export default function Sidebar() {
             : <Moon className="od-icon" aria-hidden="true" />}
         </button>
       </div>
+      {accountOpen && <Suspense fallback={null}><Account onClose={() => setAccountOpen(false)} /></Suspense>}
     </aside>
   )
 }

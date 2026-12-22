@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { loadDb, readAll, saveDiff } from '../data/db'
 import { defaultLang, setLang as i18nSetLang, t } from '../i18n'
+import { configured as authConfigured, startAuth } from '../lib/auth'
 import { mergeDb } from '../lib/backup'
 import { parseHash, toHash } from '../lib/route'
 import { canMove, findByTitle, nbById, notesFor, removeNotebook, sorted } from '../lib/notes'
@@ -29,6 +30,7 @@ type State = Db & {
   graphOpen: boolean
   toast: Toast | null
   renamingNb: string | null // carnetul al cărui nume se editează acum în antetul listei
+  account: string | null // emailul contului conectat; sesiunea o păstrează supabase-js, nu persist
 }
 
 type Actions = {
@@ -91,6 +93,7 @@ export const useMiez = create<MiezStore>()(
       graphOpen: false,
       toast: null,
       renamingNb: null,
+      account: null,
 
       // Schimbă lista; dacă notița curentă nu mai e în ea, o deschide pe prima.
       setView: view => {
@@ -328,6 +331,9 @@ loadDb(legacy).then(data => {
   useMiez.getState().showToast(t.toast.loadFailed)
   console.error(error)
 })
+
+// Contul e opțional (7.5): fără chei Supabase nu se încarcă nimic.
+if (authConfigured) startAuth(account => useMiez.setState({ account })).catch(error => console.error(error))
 
 /** Notița deschisă acum (sau null). */
 export const useCurrentNote = () => useMiez(s => s.notes.find(n => n.id === s.noteId) ?? null)

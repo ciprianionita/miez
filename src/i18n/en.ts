@@ -33,6 +33,18 @@ export const en: Dict = {
     themeLight: 'Switch to light theme',
     themeDark: 'Switch to dark theme',
   },
+  account: {
+    title: 'Account',
+    note: 'An account is optional: your notes stay in this browser. Sync is coming soon.',
+    email: 'Email',
+    send: 'Send sign-in link',
+    sending: 'Sending…',
+    sent: (email: string) => `We sent a link to ${email}. Open it in this browser.`,
+    signedInAs: (email: string) => `Signed in as ${email}`,
+    signOut: 'Sign out',
+    close: 'Close',
+    error: (msg: string) => `That didn't work: ${msg}`,
+  },
   list: {
     trashEmptyTitle: 'Trash is empty',
     trashEmptyDescription: 'Notes moved to Trash will show up here and can be restored anytime.',
