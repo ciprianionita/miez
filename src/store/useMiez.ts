@@ -6,6 +6,7 @@ import { persist } from 'zustand/middleware'
 import { loadDb, saveDiff } from '../data/db'
 import { defaultLang, setLang as i18nSetLang, t } from '../i18n'
 import { mergeDb } from '../lib/backup'
+import { parseHash, toHash } from '../lib/route'
 import { canMove, findByTitle, nbById, notesFor, removeNotebook, sorted } from '../lib/notes'
 import { uid } from '../lib/text'
 import type { Db, Lang, Mode, Note, Pane, Sort, Theme, View } from '../types'
@@ -268,11 +269,36 @@ const startSync = () => {
   })
 }
 
+// URL ↔ store: notița/view-ul din hash se deschid; orice schimbare de notiță/view intră în istoric (Back/Forward).
+let applying = false
+const applyHash = () => {
+  const { view, noteId } = parseHash(location.hash)
+  const s = useMiez.getState()
+  applying = true
+  if (view && (!view.startsWith('nb:') || nbById(s, view.slice(3)))) s.setView(view)
+  if (noteId && s.notes.some(n => n.id === noteId)) s.openNote(noteId)
+  applying = false
+  // hash-ul poate fi incomplet sau greșit: îl corectăm fără intrare nouă în istoric
+  const { view: v, noteId: id } = useMiez.getState()
+  history.replaceState(null, '', toHash(v, id))
+}
+
+const startRouter = () => {
+  applyHash()
+  // pushState/replaceState nu declanșează `hashchange`, deci nu se face buclă
+  addEventListener('hashchange', applyHash)
+  useMiez.subscribe(s => {
+    const hash = toHash(s.view, s.noteId)
+    if (!applying && hash !== location.hash) history.pushState(null, '', hash)
+  })
+}
+
 loadDb(legacy).then(data => {
   useMiez.setState(s => ({ ...data, ready: true, noteId: firstId({ ...s, ...data }, s.view) }))
   legacy = null
   localStorage.removeItem(LEGACY_KEY)
   startSync()
+  startRouter()
 }).catch(error => {
   useMiez.getState().showToast(t.toast.loadFailed)
   console.error(error)
