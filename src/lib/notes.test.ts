@@ -15,6 +15,11 @@ describe('notes', () => {
     expect(notesFor(db, 'nb:personal').map(n => n.id).sort()).toEqual(['n3', 'n4', 'n7']) // include sub-carnetul Călătorii
     expect(notesFor(db, 'tag:important').map(n => n.id)).toEqual(['n1'])
   })
+  it('ascunde tombstone-urile din toate view-urile, inclusiv din coș', () => {
+    const withTombstones = { ...db, notes: db.notes.map(n => (n.id === 'n1' || n.id === 'n8' ? { ...n, deleted: 1 } : n)) }
+    expect(notesFor(withTombstones, 'all').map(n => n.id)).not.toContain('n1')
+    expect(notesFor(withTombstones, 'trash')).toEqual([])
+  })
   it('pinned stă sus, apoi după dată', () => {
     expect(sorted(notesFor(db, 'all'), 'updated', 'all')[0].id).toBe('n1')
     expect(sorted(notesFor(db, 'all'), 'title', 'all').map(n => n.title)[1]).toBe('Cadouri de Crăciun')

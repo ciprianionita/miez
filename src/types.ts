@@ -13,6 +13,7 @@ export type Note = {
   created: number // timestamp ms
   updated: number
   body: string // Markdown
+  deleted?: number // tombstone: ștearsă definitiv (timestamp ms), fără conținut; lipsește la notițele vii
 }
 
 export type View = 'all' | 'inbox' | 'fav' | 'recent' | 'trash' | `nb:${string}` | `tag:${string}`

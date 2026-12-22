@@ -6,7 +6,7 @@ import { norm } from './text'
 
 const DAY = 864e5
 
-export const live = (db: Db) => db.notes.filter(n => !n.trashed)
+export const live = (db: Db) => db.notes.filter(n => !n.trashed && !n.deleted)
 export const nbById = (db: Db, id: string | null) => db.notebooks.find(b => b.id === id)
 // sortate după nume: IndexedDB le întoarce după id, deci ordinea de inserare nu se păstrează
 export const children = (db: Db, id: string | null) =>
@@ -28,7 +28,7 @@ export function allTags(db: Db): [string, number][] {
 }
 
 export function notesFor(db: Db, view: View): Note[] {
-  if (view === 'trash') return db.notes.filter(n => n.trashed)
+  if (view === 'trash') return db.notes.filter(n => n.trashed && !n.deleted)
   const l = live(db)
   if (view === 'inbox') return l.filter(n => n.nb === 'inbox')
   if (view === 'fav') return l.filter(n => n.fav)

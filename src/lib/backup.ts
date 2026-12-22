@@ -92,6 +92,7 @@ function isNote(value: unknown): value is Note {
     && typeof value.trashed === 'boolean'
     && typeof value.created === 'number' && Number.isFinite(value.created)
     && typeof value.updated === 'number' && Number.isFinite(value.updated)
+    && (value.deleted === undefined || (typeof value.deleted === 'number' && Number.isFinite(value.deleted)))
 }
 
 function isNotebook(value: unknown): value is Notebook {
@@ -136,6 +137,7 @@ export function parseBackup(text: string): Db {
       trashed: note.trashed,
       created: note.created,
       updated: note.updated,
+      ...(note.deleted !== undefined && { deleted: note.deleted }),
     }
   })
 
@@ -164,7 +166,7 @@ export function mergeDb(current: Db, incoming: Db): { db: Db; added: number; upd
       const note = notebookIds.has(incomingNote.nb) ? incomingNote : { ...incomingNote, nb: 'inbox' }
       noteIndexes.set(note.id, notes.length)
       notes.push(note)
-      added++
+      if (!note.deleted) added++ // un tombstone necunoscut nu e o notiță adăugată
     } else if (incomingNote.updated > notes[index].updated) {
       notes[index] = notebookIds.has(incomingNote.nb) ? incomingNote : { ...incomingNote, nb: 'inbox' }
       updated++

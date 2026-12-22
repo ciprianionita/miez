@@ -102,7 +102,7 @@ export const useMiez = create<MiezStore>()(
       openNote: id => {
         const s = get()
         const n = s.notes.find(x => x.id === id)
-        if (!n) return
+        if (!n || n.deleted) return
         const view = notesFor(s, s.view).includes(n) ? s.view : n.trashed ? 'trash' : 'all'
         set({ noteId: id, view, pane: 'editor' })
       },
@@ -161,7 +161,8 @@ export const useMiez = create<MiezStore>()(
       },
 
       deleteNote: id => {
-        set(s => ({ notes: s.notes.filter(n => n.id !== id) }))
+        // tombstone, nu ștergere: altfel un backup vechi ar readuce notița la import (D14); conținutul nu se păstrează
+        get().updateNote(id, { deleted: Date.now(), title: '', body: '', tags: [] })
         const s = get()
         set({ noteId: firstId(s, s.view) })
         s.showToast(t.toast.deleted)
@@ -271,7 +272,7 @@ const startSync = () => {
     readAll().then(data => {
       const s = useMiez.getState()
       const view = s.view.startsWith('nb:') && !nbById(data, s.view.slice(3)) ? 'all' : s.view
-      const cur = data.notes.find(n => n.id === s.noteId)
+      const cur = data.notes.find(n => n.id === s.noteId && !n.deleted)
       const old = s.notes.find(n => n.id === s.noteId)
       remote = true
       useMiez.setState({

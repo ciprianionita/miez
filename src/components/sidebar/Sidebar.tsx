@@ -26,7 +26,7 @@ export default function Sidebar() {
   const db = useMemo(() => ({ notebooks, notes }), [notebooks, notes])
   const activeNotes = useMemo(() => live(db), [db])
   const tags = useMemo(() => allTags(db), [db])
-  const trashCount = notes.filter(note => note.trashed).length
+  const trashCount = notes.filter(note => note.trashed && !note.deleted).length
   const notebookCounts = useMemo(
     () => new Map(notebooks.map(notebook => [
       notebook.id,

@@ -124,4 +124,41 @@ describe('backup', () => {
       .toMatchObject({ title: 'Idei', body: 'Text simplu' })
     expect(markdownToNote('gol.markdown', '', 1)).toMatchObject({ title: 'gol', body: '' })
   })
+
+  describe('ștergeri (tombstones)', () => {
+    const tombstone = (note: Note, updated: number): Note => ({ ...note, title: '', body: '', tags: [], deleted: updated, updated })
+
+    it('păstrează `deleted` la round-trip și respinge valori invalide', () => {
+      const db = seed()
+      db.notes[0] = tombstone(db.notes[0], 99)
+      expect(parseBackup(JSON.stringify(makeBackup(db, now)))).toEqual(db)
+      const bad = { ...seed().notes[0], deleted: 'ieri' }
+      expect(() => parseBackup(JSON.stringify({ app: 'miez', version: 1, notebooks: [], notes: [bad] })))
+        .toThrow('Notiță invalidă la poziția 1')
+    })
+
+    it('o ștergere mai nouă din backup se propagă', () => {
+      const db = seed()
+      const deleted = tombstone(db.notes[0], db.notes[0].updated + 1)
+      const result = mergeDb(db, { notebooks: [], notes: [deleted] })
+      expect(result.db.notes.find(note => note.id === deleted.id)).toEqual(deleted)
+    })
+
+    it('un backup vechi nu readuce o notiță ștearsă', () => {
+      const original = seed()
+      const deleted = tombstone(original.notes[0], original.notes[0].updated + 1)
+      const db = { ...original, notes: [deleted, ...original.notes.slice(1)] }
+      const result = mergeDb(db, original)
+      expect(result.db.notes[0]).toBe(deleted)
+      expect(result.updated).toBe(0)
+    })
+
+    it('un tombstone necunoscut se păstrează, dar nu se numără ca adăugat', () => {
+      const db = seed()
+      const unknown = tombstone({ ...db.notes[0], id: 'necunoscut' }, 5)
+      const result = mergeDb(db, { notebooks: [], notes: [unknown] })
+      expect(result.added).toBe(0)
+      expect(result.db.notes).toContainEqual(unknown)
+    })
+  })
 })

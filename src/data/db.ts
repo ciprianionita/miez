@@ -10,6 +10,7 @@ class MiezDb extends Dexie {
   constructor() {
     super('miez')
     this.version(1).stores({ notes: 'id, nb, updated, trashed', notebooks: 'id, parent' })
+    this.version(2).stores({ notes: 'id, nb, updated, trashed, deleted', notebooks: 'id, parent' }) // tombstones (7.4)
   }
 }
 
