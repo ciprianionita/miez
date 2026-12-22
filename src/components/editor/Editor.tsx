@@ -124,8 +124,11 @@ export default function Editor() {
   })
 
   useLayoutEffect(() => {
-    if (!editor || !noteId) {
-      if (editor) editor.setEditable(false, false)
+    // useEditor distruge instanța dacă efectele întârzie > 1 ms la pornire și o înlocuiește;
+    // efectul rulează din nou cu cea nouă, deci aici doar o ignorăm pe cea distrusă
+    if (!editor || editor.isDestroyed) return
+    if (!noteId) {
+      editor.setEditable(false, false)
       return
     }
 

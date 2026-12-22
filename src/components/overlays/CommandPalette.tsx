@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Code, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
+  CalendarDays, Code, Download, FileDown, FileText, FolderPlus, Inbox, Languages, Moon, Plus, Search, Star, Sun, Trash2, Upload,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -8,6 +8,7 @@ import {
   allNotesFileName, allNotesToMarkdown, backupFileName, makeBackup, markdownToNote, noteFileName, noteToMarkdown, parseBackup,
 } from '../../lib/backup'
 import { downloadText, pickFiles, pickTextFile } from '../../lib/download'
+import { dayKey } from '../../lib/dates'
 import { findByTitle, live, nbPath } from '../../lib/notes'
 import { norm, plain } from '../../lib/text'
 import { useMiez } from '../../store/useMiez'
@@ -89,6 +90,18 @@ export default function CommandPalette() {
   const currentNote = notes.find(note => note.id === noteId)
 
   const commands = useMemo<PaletteItem[]>(() => [
+    {
+      icon: CalendarDays,
+      title: t.palette.today,
+      subtitle: t.palette.dailyNoteSubtitle,
+      run: () => {
+        // view-ul Inbox întâi, ca o notiță nou creată să ajungă acolo, nu în carnetul curent
+        const state = useMiez.getState()
+        state.setView('inbox')
+        state.openByTitle(dayKey())
+      },
+      focusAfter: true,
+    },
     {
       icon: Plus,
       title: t.palette.newNote,

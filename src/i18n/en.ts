@@ -182,6 +182,8 @@ export const en: Dict = {
     editorSubtitle: 'Editor',
     navigationSubtitle: 'Navigation',
     goToFavorites: 'Go to Favorites',
+    today: 'Today',
+    dailyNoteSubtitle: 'Daily note in Inbox',
     goToInbox: 'Go to Inbox',
     openTrash: 'Open Trash',
     moveCurrentToTrash: 'Move current note to Trash',

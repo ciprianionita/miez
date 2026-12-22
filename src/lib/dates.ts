@@ -35,3 +35,9 @@ export function edited(timestamp: number) {
     : w === 'yesterday' ? t.dates.editedYesterday(hm(timestamp))
       : t.dates.editedOn(shortDate(timestamp), hm(timestamp))
 }
+
+/** „2026-12-22” în ora locală — titlul notiței zilei (toISOString ar da ziua UTC) */
+export function dayKey(d = new Date()) {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}

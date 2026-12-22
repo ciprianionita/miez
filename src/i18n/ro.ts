@@ -183,6 +183,8 @@ export const ro = {
     editorSubtitle: 'Editor',
     navigationSubtitle: 'Navigare',
     goToFavorites: 'Mergi la Favorite',
+    today: 'Azi',
+    dailyNoteSubtitle: 'Notița zilei în Inbox',
     goToInbox: 'Mergi la Inbox',
     openTrash: 'Deschide Coșul de gunoi',
     moveCurrentToTrash: 'Mută notița curentă în coș',
